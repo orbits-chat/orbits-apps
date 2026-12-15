@@ -1,0 +1,13 @@
+{
+  "name": "space-apps",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "First-party marketplace apps for space: Summary, Check-in, Kindness, Ask, Poll",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings src/main.mjs",
+    "test": "node --no-warnings --test test/unit.test.mjs"
+  }
+}
