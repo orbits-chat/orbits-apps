@@ -1,19 +1,19 @@
-// End to end against a fresh space server (its first account is created here). Run by test/e2e.sh.
-// space at SPACE (http://localhost:8080), these apps at APPS (http://localhost:3000), the fake model at localhost:4000.
-const SPACE = process.env.SPACE ?? 'http://localhost:8080'
+// End to end against a fresh orbits server (its first account is created here). Run by test/e2e.sh.
+// orbits at ORBITS (http://localhost:8080), these apps at APPS (http://localhost:3000), the fake model at localhost:4000.
+const ORBITS = process.env.ORBITS ?? 'http://localhost:8080'
 const APPS = process.env.APPS_URL ?? 'http://localhost:3000'
 const ok = m => console.log('✅', m)
 const fail = m => { console.log('❌', m); process.exit(1) }
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const rest = async (method, path, body, token) => {
-  const r = await fetch(SPACE + path, { method, headers: { 'content-type': 'application/json', accept: 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) })
+  const r = await fetch(ORBITS + path, { method, headers: { 'content-type': 'application/json', accept: 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) })
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(`${method} ${path}: ${j.message ?? r.status}`); return j
 }
 
 class Client {
   constructor(name, auth) { Object.assign(this, { name, auth, frames: [], reqId: 0, waiting: new Map() }) }
   async connect() {
-    this.ws = new WebSocket(SPACE.replace(/^http/, 'ws') + '/v1/ws', 'space.v1.json')
+    this.ws = new WebSocket(ORBITS.replace(/^http/, 'ws') + '/v1/ws', 'orbits.v1.json')
     this.ws.onmessage = m => { const f = JSON.parse(m.data); if (f.reqId && this.waiting.has(f.reqId)) { this.waiting.get(f.reqId)(f); this.waiting.delete(f.reqId) } else this.frames.push(f) }
     await new Promise(r => this.ws.onopen = r)
     await this.req({ auth: { token: this.auth.token, protocolVersion: 1 } })
@@ -51,7 +51,7 @@ const apps = ['summary', 'checkin', 'kindness', 'ask', 'poll']
 const bots = {}
 for (const app of apps) {
   await rest('POST', '/v1/admin/catalog', { manifestUrl: `${APPS}/${app}/manifest.json` }, alice.token) // offered on the server
-  const start = await fetch(`${APPS}/${app}/install?server=${encodeURIComponent(SPACE)}&workspace_id=${ws.id}`, { redirect: 'manual' })
+  const start = await fetch(`${APPS}/${app}/install?server=${encodeURIComponent(ORBITS)}&workspace_id=${ws.id}`, { redirect: 'manual' })
   if (start.status !== 302) fail(`${app} install: ${start.status} ${await start.text()}`)
   const q = new URL(start.headers.get('location')).searchParams // the app registered itself and sent us to the consent screen
   const approved = await rest('POST', '/v1/oauth/authorize', { clientId: q.get('client_id'), redirectUri: q.get('redirect_uri'), workspaceId: ws.id,

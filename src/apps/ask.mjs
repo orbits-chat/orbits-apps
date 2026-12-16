@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Ask: answers questions from what was said in the workspace, with numbered sources. It searches with space's own
+// Ask: answers questions from what was said in the workspace, with numbered sources. It searches with orbits' own
 // search (GET /v1/search) and only ever quotes conversations everyone who can read the answer can read too.
 import { ask } from '../core/llm.mjs'
 

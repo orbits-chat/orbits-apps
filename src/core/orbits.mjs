@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// One installation of one app: a bot on one WebSocket to one space server (JSON subprotocol, app.proto, frame.proto).
+// One installation of one app: a bot on one WebSocket to one orbits server (JSON subprotocol, app.proto, frame.proto).
 import { apiOf } from './config.mjs'
 import { installations, stateOf } from './store.mjs'
 import { complete, modelOf } from './llm.mjs'
@@ -20,7 +20,7 @@ export class Bot {
 
   connect() {
     if (this.stopped) return
-    const ws = this.ws = new WebSocket(this.api.replace(/^http/, 'ws') + '/v1/ws', 'space.v1.json')
+    const ws = this.ws = new WebSocket(this.api.replace(/^http/, 'ws') + '/v1/ws', 'orbits.v1.json')
     ws.onopen = async () => {
       try {
         await this.request({ auth: { token: this.installation.token, protocolVersion: 1 } })

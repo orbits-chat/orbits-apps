@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// space apps: first-party marketplace apps in one process. Each app has its own manifest, installations and state.
+// orbits apps: first-party marketplace apps in one process. Each app has its own manifest, installations and state.
 import { config } from './core/config.mjs'
 import { installations } from './core/store.mjs'
-import { Bot } from './core/space.mjs'
+import { Bot } from './core/orbits.mjs'
 import { links, startWeb } from './core/web.mjs'
 import summary from './apps/summary.mjs'
 import checkin from './apps/checkin.mjs'

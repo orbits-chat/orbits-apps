@@ -3,9 +3,9 @@
 //   DM "letter @minji thank you for ..." → Minji gets it from "an anonymous colleague", can reply (and the writer
 //   can answer back, still anonymous) or report it to the workspace admins.
 //   "kudos @minji great demo!" (DM or mention) → a card in #kudos; "kudos top" shows this month's ranking.
-// Anonymous means anonymous to the recipient: the app's operator and the space server can tell who sent a letter.
+// Anonymous means anonymous to the recipient: the app's operator and the orbits server can tell who sent a letter.
 import { ask } from '../core/llm.mjs'
-import { randomId } from '../core/space.mjs'
+import { randomId } from '../core/orbits.mjs'
 
 const MODERATION = `You check a short message one colleague sends another anonymously. Answer "block" if it is harassment,
 a threat, or insulting; otherwise "ok". One word.`

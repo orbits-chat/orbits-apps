@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Two keys, created on first start in DATA_DIR and kept there: the Ed25519 key that signs our registrations on space
+// Two keys, created on first start in DATA_DIR and kept there: the Ed25519 key that signs our registrations on orbits
 // servers (its public half is in every manifest), and the AES key that seals tokens, secrets and settings at rest.
 import { createCipheriv, createDecipheriv, createHmac, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, sign, timingSafeEqual } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -21,9 +21,9 @@ if (secret.length !== 32) throw new Error('SECRET_KEY must be 32 bytes, base64')
 /** base64 raw Ed25519 public key, for manifests' registration_key. */
 export const registrationKey = createPublicKey(signingKey).export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64')
 
-/** The signature space servers check on POST /oauth/register (app.proto RegisterApp). */
+/** The signature orbits servers check on POST /oauth/register (app.proto RegisterApp). */
 export function signRegistration(manifestUrl, server, timestamp) {
-  return sign(null, Buffer.from(`space-app-registration\n${manifestUrl}\n${server}\n${timestamp}`), signingKey).toString('base64')
+  return sign(null, Buffer.from(`orbits-app-registration\n${manifestUrl}\n${server}\n${timestamp}`), signingKey).toString('base64')
 }
 
 export function seal(text) {

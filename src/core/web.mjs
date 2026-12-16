@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The HTTP side: manifests, installing on any space server (self-registration, then OAuth with PKCE), settings
-// pages (bring your own model), and the landing page. docs/marketplace.md in the space server repository.
+// The HTTP side: manifests, installing on any orbits server (self-registration, then OAuth with PKCE), settings
+// pages (bring your own model), and the landing page. docs/marketplace.md in the orbits server repository.
 import { createServer } from 'node:http'
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
@@ -50,7 +50,7 @@ export function links(app) {
 
 export function startWeb(apps, { onInstalled }) {
   const pending = new Map() // state -> { app, server, verifier, workspace }
-  const base = new URL(config.publicUrl).pathname.replace(/\/$/, '') // e.g. "/apps" behind a proxy on the space domain
+  const base = new URL(config.publicUrl).pathname.replace(/\/$/, '') // e.g. "/apps" behind a proxy on the orbits domain
   createServer(async (req, res) => {
     const url = new URL(req.url, config.publicUrl)
     if (base && url.pathname.startsWith(base)) url.pathname = url.pathname.slice(base.length) || '/'
@@ -59,8 +59,8 @@ export function startWeb(apps, { onInstalled }) {
     }
     try {
       if (url.pathname === '/' || url.pathname === '') {
-        return send(200, page('space apps', `<h1>space apps</h1><p>Apps for <a href="https://github.com/startup-meme-lab/space-new-backend">space</a>,
-          installable on any space server from its admin console (Apps › Available).</p><ul>${apps.map(a =>
+        return send(200, page('orbits apps', `<h1>orbits apps</h1><p>Apps for <a href="https://github.com/startup-meme-lab/orbits">orbits</a>,
+          installable on any orbits server from its admin console (Apps › Available).</p><ul>${apps.map(a =>
           `<li><a href="${config.publicUrl}/${a.id}">${escape(a.name)}</a>: ${escape(a.description)}</li>`).join('')}</ul>`))
       }
       if (url.pathname === '/health') return send(200, 'ok', 'text/plain')
@@ -72,13 +72,13 @@ export function startWeb(apps, { onInstalled }) {
       if (!app) return send(404, page('Not found', '<h1>Not found</h1>'))
 
       if (action === '' ) return send(200, page(app.name, `<h1>${escape(app.name)}</h1><p>${escape(app.description)}</p>${app.help ?? ''}
-        <p style="color:#666">Install it from your space server's admin console: open a workspace, Apps, Available.</p>`))
+        <p style="color:#666">Install it from your orbits server's admin console: open a workspace, Apps, Available.</p>`))
       if (action === 'manifest.json') return send(200, JSON.stringify(manifestOf(app), null, 2), 'application/json', { 'cache-control': 'public, max-age=300' })
       if (action === 'icon.svg') return send(200, icon(app), 'image/svg+xml')
 
       if (action === 'install') {
         const server = await checkServer(url.searchParams.get('server') ?? '').catch(e => { throw new UserError(`Cannot install on that server: ${e.message}`) })
-        const creds = await credentials(app, server).catch(e => { throw new UserError(`The space server did not accept ${app.name}: ${e.message}`) })
+        const creds = await credentials(app, server).catch(e => { throw new UserError(`The orbits server did not accept ${app.name}: ${e.message}`) })
         const state = randomBytes(16).toString('base64url')
         const verifier = randomBytes(32).toString('base64url')
         pending.set(state, { app: app.id, server, verifier })
@@ -136,7 +136,7 @@ export function startWeb(apps, { onInstalled }) {
       console.error(e)
       send(500, page('Error', '<h1>Something went wrong</h1>'))
     }
-  }).listen(config.port, () => console.log(`space apps (${apps.map(a => a.id).join(', ')}) on ${config.publicUrl}`))
+  }).listen(config.port, () => console.log(`orbits apps (${apps.map(a => a.id).join(', ')}) on ${config.publicUrl}`))
 }
 
 class UserError extends Error {}

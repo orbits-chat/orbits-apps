@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Summary: mention it in a thread (the thread) or a channel (the latest messages, or a window) and it writes what a
 // colleague catching up needs: a summary, decisions, action items, open questions.
-import { transcript } from '../core/space.mjs'
+import { transcript } from '../core/orbits.mjs'
 
 const PROMPT = `You summarize a team conversation for a colleague who is catching up.
 Write in the language most of the conversation is in. Use these sections and leave out empty ones:

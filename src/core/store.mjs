@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Storage: one SQLite file. Per app and space server, the client credentials this app registered there; per
+// Storage: one SQLite file. Per app and orbits server, the client credentials this app registered there; per
 // installation (app, server, workspace), the bot token and the workspace's settings; and small JSON state per app.
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
@@ -7,7 +7,7 @@ import { config } from './config.mjs'
 import { seal, open } from './keys.mjs'
 
 mkdirSync(config.dataDir, { recursive: true, mode: 0o700 })
-const db = new DatabaseSync(`${config.dataDir}/space-apps.db`)
+const db = new DatabaseSync(`${config.dataDir}/orbits-apps.db`)
 db.exec(`
   pragma journal_mode = wal;
   create table if not exists registrations (app text, server text, client_id text, client_secret text, primary key (app, server));
