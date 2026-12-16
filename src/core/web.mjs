@@ -59,7 +59,7 @@ export function startWeb(apps, { onInstalled }) {
     }
     try {
       if (url.pathname === '/' || url.pathname === '') {
-        return send(200, page('orbits apps', `<h1>orbits apps</h1><p>Apps for <a href="https://github.com/startup-meme-lab/orbits">orbits</a>,
+        return send(200, page('orbits apps', `<h1>orbits apps</h1><p>Apps for <a href="https://github.com/orbits-chat/orbits">orbits</a>,
           installable on any orbits server from its admin console (Apps › Available).</p><ul>${apps.map(a =>
           `<li><a href="${config.publicUrl}/${a.id}">${escape(a.name)}</a>: ${escape(a.description)}</li>`).join('')}</ul>`))
       }

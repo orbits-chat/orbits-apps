@@ -1,6 +1,6 @@
 # orbits apps
 
-First-party marketplace apps for [orbits](https://github.com/startup-meme-lab/orbits), in one process:
+First-party marketplace apps for [orbits](https://github.com/orbits-chat/orbits), in one process:
 
 | App | What it does | Model |
 |---|---|---|
@@ -10,7 +10,7 @@ First-party marketplace apps for [orbits](https://github.com/startup-meme-lab/or
 | 🔎 **Ask** | `@Ask what did we decide about ...?`: searches the conversations it is in and answers with numbered sources, never quoting anything the readers could not read | yes |
 | 📊 **Poll** | `@Poll Lunch? \| Kimbap \| Pizza` (add `anonymous`): button votes, live results, closed by its author | no |
 
-Each app is a marketplace app ([docs/marketplace.md](https://github.com/startup-meme-lab/orbits/blob/main/docs/marketplace.md)):
+Each app is a marketplace app ([docs/marketplace.md](https://github.com/orbits-chat/orbits/blob/main/docs/marketplace.md)):
 it serves a manifest, **registers itself on any orbits server** it is installed on (signed with its Ed25519 key), and
 installs through the server's consent screen. Every installation is a bot in one workspace. Workspace admins say
 `settings` to the app to get a settings link: there they set **their own model** (any OpenAI-compatible Chat
@@ -25,7 +25,7 @@ Completions API: OpenAI, Anthropic, OpenRouter, Ollama, vLLM) and the app's opti
   ```yaml
   # next to orbits in docker-compose.yml, behind the same proxy at https://chat.example.com/apps
   apps:
-    image: ghcr.io/startup-meme-lab/orbits-apps:latest
+    image: ghcr.io/orbits-chat/orbits-apps:latest
     environment:
       PUBLIC_URL: https://chat.example.com/apps
       ORBITS_SERVERS: https://chat.example.com               # only this server may install
