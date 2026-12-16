@@ -1,5 +1,7 @@
 # orbits apps
 
+**English** · [한국어](README.ko.md) · [Deutsch](README.de.md) · [日本語](README.ja.md)
+
 First-party marketplace apps for [orbits](https://github.com/orbits-chat/orbits), in one process:
 
 | App | What it does | Model |
