@@ -21,6 +21,7 @@ export async function checkServer(raw) {
   if (config.servers.length && !config.servers.includes(server)) throw new Error('this deployment serves only its own orbits servers')
   if (config.allowPrivate) return server
   if (url.protocol !== 'https:') throw new Error('orbits servers must use https')
+  if (config.serverApi[server]) return server // ORBITS_SERVER_API: the operator routes this server, so its public name may resolve privately (split DNS)
   const host = url.hostname
   // shortcut: resolved once here; a server that rebinds its DNS later could still be reached privately; pin the address if this becomes a target.
   const addresses = isIP(host) ? [host] : (await lookup(host, { all: true })).map(a => a.address)

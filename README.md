@@ -49,7 +49,7 @@ Completions API: OpenAI, Anthropic, OpenRouter, Ollama, vLLM) and the app's opti
 | `DATA_DIR` | `./data` (`/data` in the image) | SQLite database, signing key, sealing key: keep it and back it up |
 | `SIGNING_KEY`, `SECRET_KEY` | generated in `DATA_DIR` | the Ed25519 private key (PEM) and the 32-byte sealing key (base64), if you keep them in a secret manager instead |
 | `ORBITS_SERVERS` | any | comma-separated servers allowed to install (self-hosting) |
-| `ORBITS_SERVER_API` | none | `public URL=internal URL` pairs, for servers reached on a private network |
+| `ORBITS_SERVER_API` | none | `public URL=internal URL` pairs, for servers reached on a private network (these servers may resolve to private addresses) |
 | `ALLOW_PRIVATE_SERVERS` | `false` | allow http and private addresses for orbits servers (development) |
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | none | default model for installations without their own |
 | `CATALOG_FILE` | none | a global index served at `/catalog.json` (the hosted deployment publishes `orbits-marketplace`'s build) |

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { verify, createPublicKey } from 'node:crypto'
 process.env.DATA_DIR = `/tmp/orbits-apps-unit-${process.pid}`
+process.env.ORBITS_SERVER_API = 'https://localhost=http://127.0.0.1:8080'
 const { parse } = await import('../src/apps/poll.mjs')
 const { parseWindow } = await import('../src/apps/summary.mjs')
 const { parsePlan, localTime } = await import('../src/apps/checkin.mjs')
@@ -64,4 +65,10 @@ test('registration signatures verify with the manifest key; secrets and links ro
   assert.equal(readLink(link).s, 'x')
   assert.equal(readLink(link.slice(0, -2) + 'xx'), null)
   assert.equal(readLink(signLink({ exp: Date.now() - 1 })), null)
+})
+
+test('servers on a private address are refused unless ORBITS_SERVER_API routes them', async () => {
+  const { checkServer } = await import('../src/core/net.mjs')
+  assert.equal(await checkServer('https://localhost/'), 'https://localhost')
+  await assert.rejects(checkServer('https://127.0.0.1'), /public addresses/)
 })
