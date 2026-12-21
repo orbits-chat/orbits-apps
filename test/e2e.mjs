@@ -49,6 +49,7 @@ const minji = await rest('POST', '/v1/auth/signup', { handle: 'minji', email: 'm
 const carol = await rest('POST', '/v1/auth/signup', { handle: 'carol', email: 'c@x.test', password: 'password123', displayName: 'Carol', inviteCode: invite })
 const apps = ['summary', 'checkin', 'kindness', 'ask', 'poll']
 const bots = {}
+let pollSettings
 for (const app of apps) {
   await rest('POST', '/v1/admin/catalog', { manifestUrl: `${APPS}/${app}/manifest.json` }, alice.token) // offered on the server
   const start = await fetch(`${APPS}/${app}/install?server=${encodeURIComponent(ORBITS)}&workspace_id=${ws.id}`, { redirect: 'manual' })
@@ -58,8 +59,20 @@ for (const app of apps) {
     state: q.get('state'), codeChallenge: q.get('code_challenge'), codeChallengeMethod: q.get('code_challenge_method') }, alice.token)
   const page = await (await fetch(approved.redirectUrl)).text()
   if (!page.includes('is installed')) fail(`${app} callback: ${page.slice(0, 300)}`)
-  const settings = /href="([^"]*\/settings\?t=[^"]+)"/.exec(page)?.[1]?.replace(/&amp;/g, '&')
-  if (settings) { // bring your own model
+  if (!/href="([^"]*\/settings\?t=[^"]+)"/.test(page)) fail(`${app}: settings missing from install confirmation`)
+  // Open settings from the workspace catalog, without reinstalling.
+  const catalog = await rest('GET', `/v1/workspaces/${ws.id}/catalog`, null, alice.token)
+  const entry = catalog.entries.find(e => e.manifest?.id === `me.startupme.${app}`)
+  if (!entry?.installed || !entry.settingsAvailable) fail(`${app}: settings missing from installed catalog`)
+  const { url } = await rest('POST', `/v1/workspaces/${ws.id}/apps/${entry.app.id}/settings`, {}, alice.token)
+  const handoff = await fetch(url, { redirect: 'manual' })
+  if (handoff.status !== 303) fail(`${app} settings handoff: ${handoff.status}`)
+  if ((await fetch(url, { redirect: 'manual' })).status !== 400) fail(`${app}: reused settings handoff`)
+  const settings = handoff.headers.get('location')
+  if (app === 'poll') {
+    pollSettings = settings
+    if (!(await (await fetch(settings)).text()).includes('name="anonymousByDefault"')) fail('Poll: missing anonymity option')
+  } else {
     const r = await fetch(settings, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ llm_base_url: 'http://localhost:4000/v1', llm_model: 'fake-1', llm_api_key: 'test-key', aiSummary: 'on', moderate: 'on' }) })
     if (r.status !== 303) fail(`${app} settings: ${r.status}`)
@@ -85,6 +98,15 @@ await a.click(general, posted.seq, 'close', 'close')
 const closed = await a.message(bots.Poll.id, general, /closed/, 'the poll closed')
 if (closed.plain.edit.content.blocks?.length) fail('closed poll still has buttons')
 ok('Poll: buttons vote, the message updates live with names, the author closes it (buttons gone)')
+const pollSave = await fetch(pollSettings, { method: 'POST', redirect: 'manual',
+  body: new URLSearchParams({ anonymousByDefault: 'on' }) })
+if (pollSave.status !== 303) fail(`Poll settings: ${pollSave.status}`)
+await a.send(general, '@Poll Review time? | Today | Tomorrow', mention(bots.Poll, '@Poll'))
+const anonymous = await m.message(bots.Poll.id, general, /Review time\?/)
+await m.click(general, anonymous.seq, 'vote:0', '0')
+const anonymousVote = await a.message(bots.Poll.id, general, /Today: 1\b/)
+if (!textOf(anonymousVote).includes('anonymous') || textOf(anonymousVote).includes('Minji')) fail('Poll: default did not hide the voter name')
+ok('Poll: saving the workspace default hides voter names in new polls')
 
 // ---- Summary (a few messages to summarize first)
 await m.send(general, 'Shall we pick kimbap for the team lunch on Friday?')

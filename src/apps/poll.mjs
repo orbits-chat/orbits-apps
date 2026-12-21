@@ -6,14 +6,15 @@ export default {
   id: 'poll', name: 'Poll', emoji: '📊', categories: ['productivity'],
   description: 'Quick polls with buttons and live results.',
   help: `<p>Mention it with a question and options: <b>@Poll</b> Lunch? | Kimbap | Pizza | Gukbap. Options can also go on separate
-    lines, or after the question separated by commas. Add <code>anonymous</code> to hide who voted.</p>`,
+    lines, or after the question separated by commas. Add <code>anonymous</code> to hide who voted, or make that the default in app settings.</p>`,
+  settingsFields: [{ key: 'anonymousByDefault', label: 'Hide voter names by default in new polls', type: 'checkbox', default: false }],
 
   async onMessage(bot, ev, said) {
     if (!(said.dm || said.mentioned)) return
     const poll = parse(said.text)
     const threadRootSeq = said.threadRoot
     if (!poll) return bot.send(ev.conversationId, 'Write a question and 2 to 10 options: @Poll Lunch? | Kimbap | Pizza', { threadRootSeq: threadRootSeq === '0' && !said.dm ? ev.seq : threadRootSeq })
-    Object.assign(poll, { creator: ev.senderId, votes: {}, closed: false })
+    Object.assign(poll, { anonymous: poll.anonymous || bot.settings.anonymousByDefault === true, creator: ev.senderId, votes: {}, closed: false })
     const seq = await bot.send(ev.conversationId, await render(bot, poll), { threadRootSeq, blocks: blocks(poll) })
     bot.state.set(`poll:${ev.conversationId}:${seq}`, poll)
   },

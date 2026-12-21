@@ -14,9 +14,11 @@ First-party marketplace apps for [orbits](https://github.com/orbits-chat/orbits)
 
 Each app is a marketplace app ([docs/marketplace.md](https://github.com/orbits-chat/orbits/blob/main/docs/marketplace.md)):
 it serves a manifest, **registers itself on any orbits server** it is installed on (signed with its Ed25519 key), and
-installs through the server's consent screen. Every installation is a bot in one workspace. Workspace admins say
-`settings` to the app to get a settings link: there they set **their own model** (any OpenAI-compatible Chat
-Completions API: OpenAI, Anthropic, OpenRouter, Ollama, vLLM) and the app's options. Keys are stored encrypted.
+installs through the server's consent screen. Every installation is a bot in one workspace. All five apps have a settings page:
+workspace admins can open it from **Apps → App catalog → Open app settings**, or ask the bot for `settings`.
+Summary and Ask configure a model; Check-in and Kindness also expose their app options. Poll can hide voter names
+by default in new polls without changing existing polls. Model settings use OpenAI-compatible Chat Completions APIs
+(OpenAI, Anthropic, OpenRouter, Ollama, vLLM). Keys are stored encrypted.
 
 ## Two ways to run it
 

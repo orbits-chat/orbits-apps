@@ -14,12 +14,15 @@ const page = (title, body) => `<!doctype html><html lang="en"><meta charset="utf
 <title>${escape(title)}</title><body style="font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:60px auto;padding:0 16px;color:#1d1c1d">${body}</body></html>`
 const button = (href, label) => `<a href="${escape(href)}" style="display:inline-block;background:#1264a3;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">${escape(label)}</a>`
 
+const hasSettings = app => Boolean(app.usesModel || app.settingsFields?.length)
+
 export function manifestOf(app) {
   const base = `${config.publicUrl}/${app.id}`
   return {
     manifest_version: 1, id: `me.startupme.${app.id}`, name: app.name, description: app.description,
     icon_url: `${base}/icon.svg`, publisher: { name: 'Startup Meme Lab', url: 'https://startupme.me' },
     homepage_url: base, install_url: `${base}/install`, redirect_uris: [`${base}/callback`],
+    ...(hasSettings(app) && { settings_url: `${base}/settings` }),
     scopes: app.scopes ?? ['channels:create'], categories: app.categories ?? [], version: '0.1.0', registration_key: registrationKey,
   }
 }
@@ -60,7 +63,7 @@ export function startWeb(apps, { onInstalled }) {
     try {
       if (url.pathname === '/' || url.pathname === '') {
         return send(200, page('orbits apps', `<h1>orbits apps</h1><p>Apps for <a href="https://github.com/orbits-chat/orbits">orbits</a>,
-          installable on any orbits server from its admin console (Apps › Available).</p><ul>${apps.map(a =>
+          installable on any orbits server from its admin console (Apps › App catalog).</p><ul>${apps.map(a =>
           `<li><a href="${config.publicUrl}/${a.id}">${escape(a.name)}</a>: ${escape(a.description)}</li>`).join('')}</ul>`))
       }
       if (url.pathname === '/health') return send(200, 'ok', 'text/plain')
@@ -72,7 +75,7 @@ export function startWeb(apps, { onInstalled }) {
       if (!app) return send(404, page('Not found', '<h1>Not found</h1>'))
 
       if (action === '' ) return send(200, page(app.name, `<h1>${escape(app.name)}</h1><p>${escape(app.description)}</p>${app.help ?? ''}
-        <p style="color:#666">Install it from your orbits server's admin console: open a workspace, Apps, Available.</p>`))
+        <p style="color:#666">Install it from your orbits server's admin console: open a workspace, Apps, App catalog.</p>`))
       if (action === 'manifest.json') return send(200, JSON.stringify(manifestOf(app), null, 2), 'application/json', { 'cache-control': 'public, max-age=300' })
       if (action === 'icon.svg') return send(200, icon(app), 'image/svg+xml')
 
@@ -107,14 +110,30 @@ export function startWeb(apps, { onInstalled }) {
           token: token.access_token, installer: String(token.installer_user_id), settings: installations.get(app.id, flow.server, String(token.workspace_id))?.settings ?? {} }
         installations.put(installation)
         const bot = onInstalled(app, installation)
-        const settingsUrl = app.settingsFields || app.usesModel ? links(app).settingsUrl(bot, installation.installer) : null
+        const settingsUrl = hasSettings(app) ? links(app).settingsUrl(bot, installation.installer) : null
         return send(200, page(`${app.name} installed`, `<h1>${escape(app.name)} is installed ✅</h1>${app.help ?? ''}
           ${settingsUrl ? `<p>${button(settingsUrl, 'Open settings')}</p><p style="color:#666">You can get this link again later: mention ${escape(app.name)} with "settings".</p>` : ''}`))
       }
 
       if (action === 'settings') {
+        if (req.method === 'GET' && url.searchParams.has('settings_code')) {
+          const server = (url.searchParams.get('server') ?? '').replace(/\/$/, '')
+          const workspace = url.searchParams.get('workspace_id')
+          const inst = hasSettings(app) && installations.get(app.id, server, workspace)
+          if (!inst) throw new UserError('This app has no settings for the selected workspace.')
+          await checkServer(inst.server)
+          const r = await fetch(`${apiOf(inst.server)}/v1/apps/settings/redeem`, {
+            method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000),
+            headers: { authorization: `Bearer ${inst.token}`, 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ code: url.searchParams.get('settings_code') }),
+          })
+          const grant = await r.json()
+          if (!r.ok || grant.workspaceId !== inst.workspace || !grant.userId) throw new UserError('This settings link is no longer valid. Open it again from the orbits admin console.')
+          const t = signLink({ a: app.id, s: inst.server, w: inst.workspace, u: grant.userId, exp: Date.now() + 15 * 60_000 })
+          return send(303, '', 'text/plain', { location: `${config.publicUrl}/${app.id}/settings?t=${encodeURIComponent(t)}`, 'cache-control': 'no-store' })
+        }
         const link = readLink(url.searchParams.get('t'))
-        const inst = link && installations.get(app.id, link.s, link.w)
+        const inst = link && (!link.a || link.a === app.id) && installations.get(app.id, link.s, link.w)
         if (!inst) return send(403, page('Link expired', '<h1>This settings link expired</h1><p>Mention the app with "settings" to get a new one.</p>'))
         if (req.method === 'POST') {
           const form = new URLSearchParams(await body(req))
