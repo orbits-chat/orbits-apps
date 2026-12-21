@@ -22,7 +22,7 @@ by default in new polls without changing existing polls. Model settings use Open
 
 ## Two ways to run it
 
-- **Hosted (global):** `https://orbits-apps.startupme.me`, listed in the global index. An orbits server admin offers them
+- **Hosted (global):** `https://apps.orbits-chat.team`, listed in the global index. An orbits server admin offers them
   under Server › Apps › Marketplace; workspace admins install them from their workspace's Apps tab.
 - **Self-hosted:** run the image next to your server, so conversations go nowhere but your model:
 

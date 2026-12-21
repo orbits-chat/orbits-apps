@@ -16,7 +16,7 @@ Jede App ist eine [Marktplatz-App](https://github.com/orbits-chat/orbits/blob/ma
 
 ## Zwei Betriebsarten
 
-- **Gehostet (global):** `https://orbits-apps.startupme.me`, im globalen Index gelistet. Ein orbits-Server-Admin bietet die Apps unter Server › Apps › Marktplatz an; Workspace-Admins installieren sie über den Tab „Apps“ ihres Workspace.
+- **Gehostet (global):** `https://apps.orbits-chat.team`, im globalen Index gelistet. Ein orbits-Server-Admin bietet die Apps unter Server › Apps › Marktplatz an; Workspace-Admins installieren sie über den Tab „Apps“ ihres Workspace.
 - **Selbst gehostet:** Starte das Image neben deinem Server, damit Unterhaltungen nur an dein Modell gehen:
 
   ```yaml
